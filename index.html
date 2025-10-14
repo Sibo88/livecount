@@ -337,7 +337,7 @@
 
   // ======== Firebase Config ========
   const firebaseConfig = {
-      apiKey: "AIzaSyDxfTYZsIXrAtMN8l89ZtIrTQ2iZIGOycE",
+      
       authDomain: "liveupdate-75109.firebaseapp.com",
       projectId: "liveupdate-75109",
       storageBucket: "liveupdate-75109.firebasestorage.app",
@@ -369,13 +369,14 @@
     const h = location.hash || Routes.HOME;
     if(h.startsWith(Routes.ADMIN)){
       if(!requireAuth()) return;
-      app.innerHTML = viewAdmin();
+      app.textContent = viewAdmin();
       bindAdmin();
     }else if(h.startsWith(Routes.LOGIN)){
-      app.innerHTML = viewLogin();
+      app.textContent = viewLogin();
       bindLogin();
     }else{
-      app.innerHTML = viewHome();
+      app.textContent = viewHome();
+
       bindHome();
     }
   }
@@ -513,3 +514,4 @@
 
 </body>
 </html>
+
