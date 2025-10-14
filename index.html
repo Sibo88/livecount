@@ -369,13 +369,13 @@
     const h = location.hash || Routes.HOME;
     if(h.startsWith(Routes.ADMIN)){
       if(!requireAuth()) return;
-      app.textContent = viewAdmin();
+      app.innerHTML = DOMPurify.sanitize(viewHome());
       bindAdmin();
     }else if(h.startsWith(Routes.LOGIN)){
-      app.textContent = viewLogin();
+      app.innerHTML = DOMPurify.sanitize(viewlogin());
       bindLogin();
     }else{
-      app.textContent = viewHome();
+      app.innerHTML = DOMPurify.sanitize(viewHome());
 
       bindHome();
     }
@@ -514,4 +514,5 @@
 
 </body>
 </html>
+
 
