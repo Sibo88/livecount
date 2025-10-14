@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- Add DOMPurify via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <style>
     :root{
       --bg-1:#0f1226; --bg-2:#141a39; --card:#121735; --glass: rgba(255,255,255,.08);
@@ -38,47 +40,33 @@
     .grid{display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
     .span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}
     @media (max-width:1000px){.span-8,.span-4,.span-6{grid-column:span 12}}
-
-    /* Progress */
     .money{font-size:clamp(36px,7vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1}
     .money small{font-size:22px;font-weight:700;opacity:.9;margin-right:6px}
     .progress{margin-top:14px;height:18px;background:#0b1024;border:1px solid #ffffff1a;border-radius:999px;overflow:hidden}
     .progress .bar{height:100%;width:0%;background-image:linear-gradient(90deg,var(--accent),var(--accent2));position:relative}
     .progress .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff22 0 10px,transparent 10px 20px);mix-blend-mode:screen;opacity:.5;animation:shimmer 3s linear infinite}
     @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-
-    /* Table */
     table{width:100%;border-collapse:collapse}
     th,td{padding:10px 8px;border-bottom:1px dashed #ffffff1a;text-align:left}
     th{color:#cfd6ff;font-size:13px}
     td .actions{display:flex;gap:8px}
     .pill{padding:6px 10px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1a;cursor:pointer;font-weight:700}
-
-    /* Tabs */
     .tabs{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
     .tab{padding:8px 12px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1a;cursor:pointer}
     .tab.active{background:linear-gradient(135deg,var(--accent),#5a7bff);border-color:transparent}
-
-    /* Modal */
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px}
     .modal .box{background:#10142e;border:1px solid #ffffff1a;border-radius:16px;max-width:520px;width:100%;box-shadow:var(--shadow)}
-
-    /* Login */
     .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-
-    /* Toast */
     .toast{position:fixed;right:16px;bottom:16px;background:#111735;border:1px solid #ffffff1a;color:var(--text);padding:12px 14px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s}
     .toast.show{opacity:1;transform:translateY(0)}
   </style>
   <!-- Firebase App (the core Firebase SDK) -->
- <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
- <!-- Firebase Database -->
- <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-database-compat.js"></script>
 </head>
 <body>
   <div id="app"></div>
 
-  <!-- Modals -->
   <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="box">
       <div class="inner">
@@ -177,9 +165,9 @@
 
     const donationsRows = d.transactions.slice().reverse().map((t,i)=>`
       <tr>
-        <td>${t.name || 'Anonymous'}</td>
+        <td>${DOMPurify.sanitize(t.name || 'Anonymous')}</td>
         <td>Rs ${fmt(t.amount)}</td>
-        <td>${t.time}</td>
+        <td>${DOMPurify.sanitize(t.time)}</td>
       </tr>
     `).join('');
 
@@ -193,7 +181,6 @@
             <div class="progress" style="margin-top:10px"><div class="bar" style="width:${pct}%" title="${pct.toFixed(1)}%"></div></div>
           </div>
         </section>
-
         <section class="card span-12">
           <div class="inner">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
@@ -243,9 +230,9 @@
 
     const rows = d.transactions.map((t,i)=>`
       <tr data-i="${i}">
-        <td>${t.name || 'Anonymous'}</td>
+        <td>${DOMPurify.sanitize(t.name || 'Anonymous')}</td>
         <td>Rs ${fmt(t.amount)}</td>
-        <td>${t.time}</td>
+        <td>${DOMPurify.sanitize(t.time)}</td>
         <td>
           <div class="actions">
             <button class="pill js-edit">Edit</button>
@@ -285,7 +272,6 @@
             </div>
           </div>
         </section>
-
         <section class="card span-6">
           <div class="inner">
             <h3>Add Transaction</h3>
@@ -299,7 +285,6 @@
             </div>
           </div>
         </section>
-
         <section class="card span-6">
           <div class="inner">
             <h3>Quick Actions</h3>
@@ -313,7 +298,6 @@
             </div>
           </div>
         </section>
-
         <section class="card span-12">
           <div class="inner">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
@@ -329,7 +313,8 @@
           </div>
         </section>
       </div>
-    `, { showAdminLink:true }); }
+    `, { showAdminLink:true });
+  }
 
   // ======== Auth helpers ========
   function isAuthed(){ return sessionStorage.getItem('fundapp_auth') === '1'; }
@@ -337,7 +322,6 @@
 
   // ======== Firebase Config ========
   const firebaseConfig = {
-      
       authDomain: "liveupdate-75109.firebaseapp.com",
       projectId: "liveupdate-75109",
       storageBucket: "liveupdate-75109.firebasestorage.app",
@@ -369,70 +353,62 @@
     const h = location.hash || Routes.HOME;
     if(h.startsWith(Routes.ADMIN)){
       if(!requireAuth()) return;
-      app.innerHTML = DOMPurify.sanitize(viewHome());
+      app.innerHTML = DOMPurify.sanitize(viewAdmin());
       bindAdmin();
     }else if(h.startsWith(Routes.LOGIN)){
-      app.innerHTML = DOMPurify.sanitize(viewlogin());
+      app.innerHTML = DOMPurify.sanitize(viewLogin());
       bindLogin();
     }else{
       app.innerHTML = DOMPurify.sanitize(viewHome());
-
       bindHome();
     }
   }
   window.addEventListener('hashchange', render);
 
   function exportCSV(){
-  firebase.database().ref('/transactions').once('value').then(snap => {
-    const transactions = snap.val() || {};
-    const rows = [['Name','Amount','Time']];
-    for(const key in transactions){
-      const t = transactions[key];
-      rows.push([t.name||'Anonymous', t.amount, t.time]);
-    }
-    const csv = rows.map(r=> r.map(v=> '"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
-    const blob = new Blob([csv], {type:'text/csv'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'donations.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-}
-
+    firebase.database().ref('/transactions').once('value').then(snap => {
+      const transactions = snap.val() || {};
+      const rows = [['Name','Amount','Time']];
+      for(const key in transactions){
+        const t = transactions[key];
+        rows.push([t.name||'Anonymous', t.amount, t.time]);
+      }
+      const csv = rows.map(r=> r.map(v=> '"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'donations.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
 
   // ======== Bindings ========
-  function bindHome(){  const root = app;
+  function bindHome(){
+    const root = app;
     const d = store.get();
-    // Quick add (for demo)
-   /* qs(root,'#q_add').onclick = ()=>{
-      const name = qs(root,'#q_name').value.trim();
-      const amt = Number(qs(root,'#q_amt').value||0);
-      if(!amt || amt<1) return toast('Enter a valid amount');
-      store.set(s=>{ s.transactions.push({name, amount:amt, time: nowStr()}); });
-      toast('Donation added');
-      render();
-    };*/
     // Export CSV
-    (root,'#exportCsv').onclick = exportCSV; }
-  function bindLogin(){ const root = app; const pass = qs(root,'#loginPass');
+    qs(root,'#exportCsv').onclick = exportCSV;
+  }
+  function bindLogin(){
+    const root = app;
+    const pass = qs(root,'#loginPass');
     qs(root,'#loginBtn').onclick = ()=>{
       const d = store.get();
       if(pass.value === d.admin.password){ sessionStorage.setItem('fundapp_auth','1'); location.hash = Routes.ADMIN; }
       else toast('Incorrect password');
-    };}
-  function bindAdmin(){  const root = app; const d = store.get();
-
-    // Set target
+    };
+  }
+  function bindAdmin(){
+    const root = app;
+    const d = store.get();
     qs(root,'#setTarget').onclick = ()=>{
       const val = Math.max(0, Number(qs(root,'#targetInput').value||0));
       store.set(s=>{ s.target = val; });
       toast('Target updated');
       render();
     };
-
-    // Change password
     qs(root,'#setPass').onclick = ()=>{
       const np = qs(root,'#newPass').value;
       if(!np) return toast('Enter a password');
@@ -440,19 +416,13 @@
       toast('Password changed');
       qs(root,'#newPass').value='';
     };
-
-    // Logout
     qs(root,'#logoutBtn').onclick = ()=>{ sessionStorage.removeItem('fundapp_auth'); location.hash = Routes.HOME; };
-
-    // Backup JSON
     qs(root,'#exportJson').onclick = ()=>{
       const data = store.get();
       const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href=url; a.download='fundraising-backup.json'; a.click(); URL.revokeObjectURL(url);
     };
-
-    // Restore JSON
     qs(root,'#importJson').onchange = (e)=>{
       const file = e.target.files[0]; if(!file) return;
       const rd = new FileReader(); rd.onload = ()=>{ try{
@@ -461,23 +431,20 @@
       }catch{ toast('Invalid JSON'); } };
       rd.readAsText(file);
     };
-
-    // Quick buttons
     qsa(root,'.js-quick').forEach(btn=> btn.onclick = ()=>{
-      const inc = Number(btn.dataset.v); store.set(s=>{ s.transactions.push({name:'Anonymous', amount:inc, time: nowStr()}); }); render(); });
-
-    // Add tx
+      const inc = Number(btn.dataset.v);
+      store.set(s=>{ s.transactions.push({name:'Anonymous', amount:inc, time: nowStr()}); });
+      render();
+    });
     qs(root,'#addTx').onclick = ()=>{
-      const name = qs(root,'#a_name').value.trim();
+      const name = DOMPurify.sanitize(qs(root,'#a_name').value.trim());
       const amt = Number(qs(root,'#a_amount').value||0);
-      const time = qs(root,'#a_time').value || nowStr();
+      const time = DOMPurify.sanitize(qs(root,'#a_time').value || nowStr());
       if(!amt || amt<1){ toast('Enter a valid amount'); return; }
       store.set(s=>{ s.transactions.push({name,amount:amt,time}); });
       toast('Transaction added');
       render();
     };
-
-    // Table actions
     const tbody = qs(root,'#txTbody');
     tbody.addEventListener('click', (e)=>{
       const tr = e.target.closest('tr'); if(!tr) return; const i = Number(tr.dataset.i);
@@ -490,29 +457,21 @@
         modalIndex = i; m_name.value=t.name||''; m_amount.value=t.amount; m_time.value=t.time; modal.style.display='flex';
       }
     });
-
     m_save.onclick = ()=>{
-      const i = modalIndex; if(i<0) return; const name=m_name.value.trim(); const amt=Number(m_amount.value||0); const time=m_time.value||nowStr();
+      const i = modalIndex; if(i<0) return;
+      const name=DOMPurify.sanitize(m_name.value.trim()); const amt=Number(m_amount.value||0); const time=DOMPurify.sanitize(m_time.value||nowStr());
       if(!amt || amt<1){ toast('Enter a valid amount'); return; }
       store.set(s=>{ s.transactions[i] = {name, amount:amt, time}; }); modal.style.display='none'; toast('Updated'); render();
     };
-
-    // Clear all
     qs(root,'#clearAll').onclick = ()=>{
       if(!confirm('This will remove ALL transactions. Continue?')) return;
       store.set(s=>{ s.transactions = []; }); render();
     };
-
-    // Export CSV
     qs(root,'#exportCsv2').onclick = exportCSV;
-   }
-
+  }
   // ======== Boot ========
   if(!location.hash) location.hash = Routes.HOME;
   render();
 </script>
-
 </body>
 </html>
-
-
